@@ -169,6 +169,60 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("CommandLogs", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.DiscordOAuthToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("AccessTokenExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ApplicationUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<long>("DiscordUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("EncryptedAccessToken")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EncryptedRefreshToken")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastRefreshedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Scopes")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessTokenExpiresAt");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique();
+
+                    b.HasIndex("DiscordUserId");
+
+                    b.ToTable("DiscordOAuthTokens", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.Guild", b =>
                 {
                     b.Property<long>("Id")
@@ -446,6 +500,17 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.DiscordOAuthToken", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.ApplicationUser", "ApplicationUser")
+                        .WithOne("DiscordOAuthToken")
+                        .HasForeignKey("DiscordBot.Core.Entities.DiscordOAuthToken", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.UserActivityLog", b =>
                 {
                     b.HasOne("DiscordBot.Core.Entities.ApplicationUser", "Actor")
@@ -532,6 +597,11 @@ namespace DiscordBot.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.ApplicationUser", b =>
+                {
+                    b.Navigation("DiscordOAuthToken");
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.Guild", b =>
