@@ -364,6 +364,48 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("UserActivityLogs");
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.UserConsent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ConsentType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("DiscordUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("GrantedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("GrantedVia")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RevokedVia")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GrantedAt")
+                        .HasDatabaseName("IX_UserConsents_GrantedAt");
+
+                    b.HasIndex("RevokedAt")
+                        .HasDatabaseName("IX_UserConsents_RevokedAt");
+
+                    b.HasIndex("DiscordUserId", "ConsentType")
+                        .HasDatabaseName("IX_UserConsents_DiscordUserId_ConsentType");
+
+                    b.ToTable("UserConsents", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.UserGuildAccess", b =>
                 {
                     b.Property<string>("ApplicationUserId")
@@ -617,6 +659,17 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("Actor");
 
                     b.Navigation("Target");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.UserConsent", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("DiscordUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.UserGuildAccess", b =>
