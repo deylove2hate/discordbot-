@@ -291,6 +291,71 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("Guilds", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.MessageLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AuthorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("DiscordMessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("HasAttachments")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("HasEmbeds")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime>("LoggedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("ReplyToMessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscordMessageId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_MessageLogs_DiscordMessageId_Unique");
+
+                    b.HasIndex("LoggedAt")
+                        .HasDatabaseName("IX_MessageLogs_LoggedAt");
+
+                    b.HasIndex("AuthorId", "Timestamp")
+                        .HasDatabaseName("IX_MessageLogs_AuthorId_Timestamp");
+
+                    b.HasIndex("ChannelId", "Timestamp")
+                        .HasDatabaseName("IX_MessageLogs_ChannelId_Timestamp");
+
+                    b.HasIndex("GuildId", "Timestamp")
+                        .HasDatabaseName("IX_MessageLogs_GuildId_Timestamp");
+
+                    b.ToTable("MessageLogs", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.User", b =>
                 {
                     b.Property<long>("Id")
@@ -643,6 +708,24 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.MessageLog", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.User", "User")
+                        .WithMany("MessageLogs")
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany("MessageLogs")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.UserActivityLog", b =>
                 {
                     b.HasOne("DiscordBot.Core.Entities.ApplicationUser", "Actor")
@@ -761,11 +844,15 @@ namespace DiscordBot.Infrastructure.Migrations
             modelBuilder.Entity("DiscordBot.Core.Entities.Guild", b =>
                 {
                     b.Navigation("CommandLogs");
+
+                    b.Navigation("MessageLogs");
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.User", b =>
                 {
                     b.Navigation("CommandLogs");
+
+                    b.Navigation("MessageLogs");
                 });
 #pragma warning restore 612, 618
         }
