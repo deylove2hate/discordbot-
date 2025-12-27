@@ -356,6 +356,71 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("MessageLogs", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.ScheduledMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CronExpression")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Frequency")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("LastExecutedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("NextExecutionAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChannelId")
+                        .HasDatabaseName("IX_ScheduledMessages_ChannelId");
+
+                    b.HasIndex("GuildId", "IsEnabled")
+                        .HasDatabaseName("IX_ScheduledMessages_GuildId_IsEnabled");
+
+                    b.HasIndex("NextExecutionAt", "IsEnabled")
+                        .HasDatabaseName("IX_ScheduledMessages_NextExecutionAt_IsEnabled");
+
+                    b.ToTable("ScheduledMessages", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.User", b =>
                 {
                     b.Property<long>("Id")
@@ -771,6 +836,17 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("Guild");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.ScheduledMessage", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.UserActivityLog", b =>
