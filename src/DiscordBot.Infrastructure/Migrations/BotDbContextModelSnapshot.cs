@@ -361,6 +361,44 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("Guilds", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.GuildRatWatchSettings", b =>
+                {
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("MaxAdvanceHours")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(24);
+
+                    b.Property<string>("Timezone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("UTC");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VotingDurationMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(5);
+
+                    b.HasKey("GuildId");
+
+                    b.ToTable("GuildRatWatchSettings", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.MessageLog", b =>
                 {
                     b.Property<long>("Id")
@@ -424,6 +462,141 @@ namespace DiscordBot.Infrastructure.Migrations
                         .HasDatabaseName("IX_MessageLogs_GuildId_Timestamp");
 
                     b.ToTable("MessageLogs", (string)null);
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.RatRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("GuiltyVotes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("NotGuiltyVotes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OriginalMessageLink")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RatWatchId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RatWatchId")
+                        .IsUnique();
+
+                    b.HasIndex("RecordedAt")
+                        .HasDatabaseName("IX_RatRecords_RecordedAt");
+
+                    b.HasIndex("GuildId", "UserId")
+                        .HasDatabaseName("IX_RatRecords_GuildId_UserId");
+
+                    b.ToTable("RatRecords", (string)null);
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.RatVote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsGuiltyVote")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("RatWatchId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("VotedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("VoterUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RatWatchId")
+                        .HasDatabaseName("IX_RatVotes_RatWatchId");
+
+                    b.HasIndex("RatWatchId", "VoterUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_RatVotes_RatWatchId_VoterUserId_Unique");
+
+                    b.ToTable("RatVotes", (string)null);
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.RatWatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("AccusedUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ClearedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomMessage")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("InitiatorUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("NotificationMessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("OriginalMessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ScheduledAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("VotingEndedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("VotingMessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("VotingStartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChannelId")
+                        .HasDatabaseName("IX_RatWatches_ChannelId");
+
+                    b.HasIndex("GuildId", "AccusedUserId")
+                        .HasDatabaseName("IX_RatWatches_GuildId_AccusedUserId");
+
+                    b.HasIndex("GuildId", "ScheduledAt", "Status")
+                        .HasDatabaseName("IX_RatWatches_GuildId_ScheduledAt_Status");
+
+                    b.ToTable("RatWatches", (string)null);
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.ScheduledMessage", b =>
@@ -890,6 +1063,17 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.GuildRatWatchSettings", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.MessageLog", b =>
                 {
                     b.HasOne("DiscordBot.Core.Entities.User", "User")
@@ -906,6 +1090,47 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("Guild");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.RatRecord", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DiscordBot.Core.Entities.RatWatch", "RatWatch")
+                        .WithOne("Record")
+                        .HasForeignKey("DiscordBot.Core.Entities.RatRecord", "RatWatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("RatWatch");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.RatVote", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.RatWatch", "RatWatch")
+                        .WithMany("Votes")
+                        .HasForeignKey("RatWatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RatWatch");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.RatWatch", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.ScheduledMessage", b =>
@@ -1050,6 +1275,13 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("CommandLogs");
 
                     b.Navigation("MessageLogs");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.RatWatch", b =>
+                {
+                    b.Navigation("Record");
+
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.User", b =>
