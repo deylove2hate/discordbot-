@@ -379,6 +379,11 @@ namespace DiscordBot.Infrastructure.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(24);
 
+                    b.Property<bool>("PublicLeaderboardEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Timezone")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
