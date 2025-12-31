@@ -361,6 +361,57 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("Guilds", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.GuildMember", b =>
+                {
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CachedRolesJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastActiveAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastCachedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nickname")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("GuildId", "UserId");
+
+                    b.HasIndex("GuildId")
+                        .HasDatabaseName("IX_GuildMembers_GuildId");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("IX_GuildMembers_IsActive");
+
+                    b.HasIndex("LastActiveAt")
+                        .HasDatabaseName("IX_GuildMembers_LastActiveAt");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GuildId", "JoinedAt")
+                        .HasDatabaseName("IX_GuildMembers_GuildId_JoinedAt");
+
+                    b.HasIndex("GuildId", "LastActiveAt")
+                        .HasDatabaseName("IX_GuildMembers_GuildId_LastActiveAt");
+
+                    b.ToTable("GuildMembers", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.GuildRatWatchSettings", b =>
                 {
                     b.Property<long>("GuildId")
@@ -674,6 +725,13 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Property<long>("Id")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("AccountCreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AvatarHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Discriminator")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -682,6 +740,10 @@ namespace DiscordBot.Infrastructure.Migrations
                         .HasDefaultValue("0");
 
                     b.Property<DateTime>("FirstSeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GlobalDisplayName")
+                        .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("LastSeenAt")
@@ -1068,6 +1130,25 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.GuildMember", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany("Members")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DiscordBot.Core.Entities.User", "User")
+                        .WithMany("GuildMemberships")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.GuildRatWatchSettings", b =>
                 {
                     b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
@@ -1279,6 +1360,8 @@ namespace DiscordBot.Infrastructure.Migrations
                 {
                     b.Navigation("CommandLogs");
 
+                    b.Navigation("Members");
+
                     b.Navigation("MessageLogs");
                 });
 
@@ -1292,6 +1375,8 @@ namespace DiscordBot.Infrastructure.Migrations
             modelBuilder.Entity("DiscordBot.Core.Entities.User", b =>
                 {
                     b.Navigation("CommandLogs");
+
+                    b.Navigation("GuildMemberships");
 
                     b.Navigation("MessageLogs");
                 });
