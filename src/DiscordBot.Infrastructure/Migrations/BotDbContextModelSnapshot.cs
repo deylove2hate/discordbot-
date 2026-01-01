@@ -888,6 +888,61 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("RatWatches", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.Reminder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DeliveryAttempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("TriggerAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId")
+                        .HasDatabaseName("IX_Reminders_GuildId");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_Reminders_UserId");
+
+                    b.HasIndex("Status", "TriggerAt")
+                        .HasDatabaseName("IX_Reminders_Status_TriggerAt");
+
+                    b.ToTable("Reminders", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.ScheduledMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1577,6 +1632,17 @@ namespace DiscordBot.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.RatWatch", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.Reminder", b =>
                 {
                     b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
                         .WithMany()
