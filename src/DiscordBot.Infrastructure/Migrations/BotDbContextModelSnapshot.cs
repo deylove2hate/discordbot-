@@ -223,6 +223,62 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.ChannelActivitySnapshot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("AverageMessageLength")
+                        .HasColumnType("REAL");
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChannelName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Granularity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MessageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PeakHour")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PeakHourMessageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UniqueUsers")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId", "ChannelId", "PeriodStart")
+                        .HasDatabaseName("IX_ChannelActivitySnapshots_Guild_Channel_Period");
+
+                    b.HasIndex("GuildId", "PeriodStart", "Granularity")
+                        .HasDatabaseName("IX_ChannelActivitySnapshots_Guild_Period_Granularity");
+
+                    b.HasIndex("GuildId", "ChannelId", "PeriodStart", "Granularity")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ChannelActivitySnapshots_Unique");
+
+                    b.ToTable("ChannelActivitySnapshots", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.CommandLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -475,6 +531,57 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("GuildMembers", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.GuildMetricsSnapshot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ActiveChannels")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ActiveMembers")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CommandsExecuted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MembersJoined")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MembersLeft")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ModerationActions")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("SnapshotDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TotalMembers")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TotalMessages")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TotalVoiceMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId", "SnapshotDate")
+                        .IsUnique()
+                        .HasDatabaseName("IX_GuildMetricsSnapshots_Unique");
+
+                    b.ToTable("GuildMetricsSnapshots", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.GuildModerationConfig", b =>
                 {
                     b.Property<long>("GuildId")
@@ -548,6 +655,56 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.HasKey("GuildId");
 
                     b.ToTable("GuildRatWatchSettings", (string)null);
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.MemberActivitySnapshot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Granularity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MessageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ReactionCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UniqueChannelsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VoiceMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GuildId", "PeriodStart", "Granularity")
+                        .HasDatabaseName("IX_MemberActivitySnapshots_Guild_Period_Granularity");
+
+                    b.HasIndex("GuildId", "UserId", "PeriodStart")
+                        .HasDatabaseName("IX_MemberActivitySnapshots_Guild_User_Period");
+
+                    b.HasIndex("GuildId", "UserId", "PeriodStart", "Granularity")
+                        .IsUnique()
+                        .HasDatabaseName("IX_MemberActivitySnapshots_Unique");
+
+                    b.ToTable("MemberActivitySnapshots", (string)null);
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.MessageLog", b =>
@@ -1462,6 +1619,17 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.ChannelActivitySnapshot", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.CommandLog", b =>
                 {
                     b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
@@ -1521,6 +1689,17 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.GuildMetricsSnapshot", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.GuildModerationConfig", b =>
                 {
                     b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
@@ -1541,6 +1720,25 @@ namespace DiscordBot.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.MemberActivitySnapshot", b =>
+                {
+                    b.HasOne("DiscordBot.Core.Entities.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DiscordBot.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DiscordBot.Core.Entities.MessageLog", b =>
