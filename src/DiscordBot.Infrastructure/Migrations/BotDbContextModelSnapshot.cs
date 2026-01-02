@@ -910,6 +910,127 @@ namespace DiscordBot.Infrastructure.Migrations
                     b.ToTable("ModerationCases", (string)null);
                 });
 
+            modelBuilder.Entity("DiscordBot.Core.Entities.PerformanceAlertConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("CriticalThreshold")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MetricName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ThresholdUnit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("WarningThreshold")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsEnabled")
+                        .HasDatabaseName("IX_PerformanceAlertConfigs_IsEnabled");
+
+                    b.HasIndex("MetricName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PerformanceAlertConfigs_MetricName");
+
+                    b.ToTable("PerformanceAlertConfigs", (string)null);
+                });
+
+            modelBuilder.Entity("DiscordBot.Core.Entities.PerformanceIncident", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("AcknowledgedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AcknowledgedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("ActualValue")
+                        .HasColumnType("REAL");
+
+                    b.Property<bool>("IsAcknowledged")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MetricName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("ThresholdValue")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("TriggeredAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_PerformanceIncidents_Status");
+
+                    b.HasIndex("TriggeredAt")
+                        .HasDatabaseName("IX_PerformanceIncidents_TriggeredAt");
+
+                    b.HasIndex("MetricName", "TriggeredAt")
+                        .HasDatabaseName("IX_PerformanceIncidents_MetricName_TriggeredAt");
+
+                    b.HasIndex("Severity", "Status")
+                        .HasDatabaseName("IX_PerformanceIncidents_Severity_Status");
+
+                    b.ToTable("PerformanceIncidents", (string)null);
+                });
+
             modelBuilder.Entity("DiscordBot.Core.Entities.RatRecord", b =>
                 {
                     b.Property<Guid>("Id")
